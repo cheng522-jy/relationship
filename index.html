@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>宝宝鉴定</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Zhi+Mang+Xing&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            background: linear-gradient(135deg, #FFF0F5 0%, #FFE4E1 50%, #FFF8DC 100%);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Ma Shan Zheng', 'Zhi Mang Xing', 'Microsoft YaHei', sans-serif;
+        }
+
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 30px;
+            box-shadow: 0 10px 40px rgba(255, 105, 180, 0.2);
+            backdrop-filter: blur(10px);
+            max-width: 500px;
+            width: 90%;
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .input-section {
+            display: block;
+        }
+
+        .result-section {
+            display: none;
+        }
+
+        h1 {
+            color: #FF69B4;
+            font-size: 32px;
+            margin-bottom: 30px;
+            font-weight: normal;
+            text-shadow: 2px 2px 4px rgba(255, 105, 180, 0.3);
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 18px;
+            border: 3px solid #FFB6C1;
+            border-radius: 25px;
+            outline: none;
+            background: rgba(255, 255, 255, 0.9);
+            color: #FF69B4;
+            font-family: 'Ma Shan Zheng', 'Microsoft YaHei', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            border-color: #FF69B4;
+            box-shadow: 0 0 15px rgba(255, 105, 180, 0.3);
+            transform: scale(1.02);
+        }
+
+        input[type="text"]::placeholder {
+            color: #FFB6C1;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 20px;
+            background: linear-gradient(135deg, #FF69B4, #FF1493);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: 'Ma Shan Zheng', 'Microsoft YaHei', sans-serif;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, 0.4);
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 105, 180, 0.5);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result-text {
+            color: #FF69B4;
+            margin: 30px 0;
+            line-height: 1.6;
+        }
+
+        .result-text .small-text {
+            font-size: 36px;
+            display: inline-block;
+        }
+
+        .result-text .big-text {
+            font-size: 72px;
+            font-weight: bold;
+            display: inline-block;
+            text-shadow: 3px 3px 6px rgba(255, 105, 180, 0.4);
+            animation: bounce 1s ease-in-out;
+        }
+
+        .emoji {
+            font-size: 48px;
+            display: inline-block;
+            margin: 0 10px;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        .emoji:nth-child(1) {
+            animation-delay: 0s;
+        }
+
+        .emoji:nth-child(2) {
+            animation-delay: 0.3s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-10px) rotate(10deg);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .name-display {
+            font-size: 28px;
+            color: #FF69B4;
+            margin-bottom: 20px;
+            font-weight: normal;
+        }
+
+        .reset-btn {
+            margin-top: 20px;
+            background: linear-gradient(135deg, #FFB6C1, #FFC0CB);
+            font-size: 16px;
+            padding: 10px 30px;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="heartCanvas"></canvas>
+    
+    <div class="container">
+        <div class="input-section" id="inputSection">
+            <h1>请输入名字</h1>
+            <div class="input-group">
+                <input type="text" id="nameInput" placeholder="请输入你的名字..." autocomplete="off">
+            </div>
+            <button onclick="checkBaby()">开始鉴定</button>
+        </div>
+
+        <div class="result-section" id="resultSection">
+            <div class="name-display" id="nameDisplay"></div>
+            <div class="result-text">
+                <span class="emoji" id="emoji1">💕</span>
+                <span class="small-text" id="prefixText">当然是我的</span>
+                <span class="big-text" id="identityText">宝宝</span>
+                <span class="small-text" id="suffixText">！！！</span>
+                <span class="emoji" id="emoji2">✨</span>
+            </div>
+            <button class="reset-btn" onclick="resetPage()">重新鉴定</button>
+        </div>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+        const hearts = [];
+
+        // 设置画布大小
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // 爱心类
+        class Heart {
+            constructor() {
+                this.reset();
+            }
+
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = Math.random() * canvas.height;
+                this.size = Math.random() * 15 + 10;
+                this.speed = Math.random() * 0.5 + 0.2;
+                this.opacity = Math.random() * 0.3 + 0.2;
+                this.rotation = Math.random() * Math.PI * 2;
+                this.rotationSpeed = (Math.random() - 0.5) * 0.02;
+            }
+
+            update() {
+                this.y += this.speed;
+                this.rotation += this.rotationSpeed;
+                
+                if (this.y > canvas.height + this.size) {
+                    this.reset();
+                    this.y = -this.size;
+                }
+            }
+
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.rotate(this.rotation);
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = '#FFB6C1';
+                ctx.beginPath();
+                
+                // 绘制爱心
+                const scale = this.size / 20;
+                ctx.moveTo(0, 5 * scale);
+                ctx.bezierCurveTo(0, 2 * scale, -2 * scale, 0, -5 * scale, 0);
+                ctx.bezierCurveTo(-9 * scale, 0, -9 * scale, 5 * scale, -9 * scale, 5 * scale);
+                ctx.bezierCurveTo(-9 * scale, 9 * scale, -5 * scale, 13 * scale, 0, 17 * scale);
+                ctx.bezierCurveTo(5 * scale, 13 * scale, 9 * scale, 9 * scale, 9 * scale, 5 * scale);
+                ctx.bezierCurveTo(9 * scale, 5 * scale, 9 * scale, 0, 5 * scale, 0);
+                ctx.bezierCurveTo(2 * scale, 0, 0, 2 * scale, 0, 5 * scale);
+                
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // 创建爱心
+        for (let i = 0; i < 20; i++) {
+            hearts.push(new Heart());
+            hearts[i].y = Math.random() * canvas.height;
+        }
+
+        // 动画循环
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            hearts.forEach(heart => {
+                heart.update();
+                heart.draw();
+            });
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        // 鉴定函数
+        function checkBaby() {
+            const nameInput = document.getElementById('nameInput');
+            const name = nameInput.value.trim();
+            
+            if (name === '') {
+                nameInput.style.borderColor = '#FF1493';
+                nameInput.placeholder = '请输入名字哦~';
+                setTimeout(() => {
+                    nameInput.style.borderColor = '#FFB6C1';
+                    nameInput.placeholder = '请输入你的名字...';
+                }, 2000);
+                return;
+            }
+
+            // 根据名字判断身份
+            let prefixText = '当然是我的';
+            let identityText = '宝宝';
+            let suffixText = '！！！';
+            let emojis = ['💕', '✨', '🥰', '💖', '💝', '🌟', '💗', '🌸', '🦄', '💞'];
+            
+            // 特殊身份：嫡长闺
+            if (name === '康丽' || name === '申梓烨' || name === '徐乐乐') {
+                identityText = '嫡长闺';
+                emojis = ['👑', '💎', '✨', '🌟', '💖', '💝', '🌸', '🦄', '💕', '🥰'];
+            } 
+            // 特殊身份：宝宝
+            else if (name === '申福平') {
+                identityText = '宝宝';
+                emojis = ['💕', '✨', '🥰', '💖', '💝', '🌟', '💗', '🌸', '🦄', '💞'];
+            }
+            // 特殊身份：老板
+            else if (name === '衣正元') {
+                identityText = '老板';
+                emojis = ['👔', '💼', '🎩', '⭐', '🌟', '💎', '👑', '✨', '💫', '🎯'];
+            }
+            // 特殊身份：姐姐
+            else if (name === '贾蓉' || name === '唐倩') {
+                identityText = '姐姐';
+                emojis = ['👭', '💕', '🌸', '✨', '💖', '🌟', '🥰', '💝', '🦄', '💗'];
+            } 
+            // 其他身份：随机选择
+            else {
+                const identities = ['好朋友', '诡秘', '宝子', '挚友', '知音', '同伴', '伙伴', '心腹', '臣下', '良友', '孙孙', '晚辈', '知己', '同道'];
+                identityText = identities[Math.floor(Math.random() * identities.length)];
+                emojis = ['😊', '🤝', '👋', '😄', '🎉', '🌟', '💫', '✨', '🎈', '🎊'];
+            }
+
+            // 随机选择表情
+            const randomEmoji1 = emojis[Math.floor(Math.random() * emojis.length)];
+            const randomEmoji2 = emojis[Math.floor(Math.random() * emojis.length)];
+            
+            document.getElementById('emoji1').textContent = randomEmoji1;
+            document.getElementById('emoji2').textContent = randomEmoji2;
+            document.getElementById('prefixText').textContent = prefixText;
+            document.getElementById('identityText').textContent = identityText;
+            document.getElementById('suffixText').textContent = suffixText;
+
+            // 显示结果
+            document.getElementById('nameDisplay').textContent = name;
+            document.getElementById('inputSection').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'block';
+        }
+
+        // 重置页面
+        function resetPage() {
+            document.getElementById('nameInput').value = '';
+            document.getElementById('inputSection').style.display = 'block';
+            document.getElementById('resultSection').style.display = 'none';
+        }
+
+        // 回车键提交
+        document.getElementById('nameInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                checkBaby();
+            }
+        });
+    </script>
+</body>
+</html>
